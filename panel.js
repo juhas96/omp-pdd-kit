@@ -18,6 +18,15 @@ export const painter = theme => (tone, text) => {
   }
 }
 
+/** The kit's progress line as an OMP widget: always one row, fitted to the width OMP gives it. */
+export function progressWidget(render) {
+  if (!render?.().line) return undefined
+  return (_ui, theme) => {
+    const style = { paint: painter(theme) }
+    return { render: width => [` ${render(width - 2, style).line}`] }
+  }
+}
+
 const keys = { up: 'up', down: 'down', enter: 'open', pageUp: 'page-up', pageDown: 'page-down' }
 
 /** The keys in raw terminal input, in either keyboard protocol, as the kit's panel names them. */

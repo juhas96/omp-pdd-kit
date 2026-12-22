@@ -148,7 +148,12 @@ test('draws progress, handles every key in both protocols, and opens OMP chats',
   const seen = await probe(box)
   assert.deepEqual(seen.widgetsWithoutUi, [])
   assert.match(seen.path, /packages\/core\/bin$/)
-  assert.match(seen.widget, /PDD demo .*Writing and checking the contracts/)
+  assert.match(seen.widget[100].join('\n'), /PDD demo .*Writing and checking the contracts/)
+  for (const [width, rows] of Object.entries(seen.widget)) {
+    assert.equal(rows.length, 1, `one row at ${width} columns`)
+    assert.ok(rows[0].length <= width, `the row fits ${width} columns: ${rows[0]}`)
+  }
+  assert.match(seen.widget[48][0], /PDD demo .*Writing and .*…/, 'the kit shortens the row itself')
   for (const [protocol, keys] of Object.entries(seen.keys)) {
     const say = message => `${protocol}: ${message}`
     assert.match(keys.checklist, /Enter open/, say('checklist'))

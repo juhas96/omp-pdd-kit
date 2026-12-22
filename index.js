@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { getSessionsDir } from '@oh-my-pi/pi-utils'
 import { chatReaders } from './chat.js'
 import { linkSkills, loadKit } from './kit.js'
-import { line, painter, panelView } from './panel.js'
+import { line, panelView, progressWidget } from './panel.js'
 
 const help = 'https://github.com/juhas96/omp-pdd-kit#install'
 
@@ -56,7 +56,7 @@ export default async function pddKit(pi) {
     },
   })
 
-  const progress = kit.progressDisplay(process.stdout)
+  const progress = kit.progressDisplay()
   let shown = false
 
   async function start(_event, ctx) {
@@ -66,11 +66,8 @@ export default async function pddKit(pi) {
     progress.stop()
     shown = ctx.hasUI && ctx.agent.kind === 'main'
     if (!shown) return
-    await progress.start(ctx.cwd, {
-      // OMP's footer can hide statuses, so the line sits above the editor.
-      setStatus: (key, text) => ctx.ui.setWidget(key, text ? [text] : undefined),
-      paint: painter(ctx.ui.theme),
-    })
+    // OMP's footer can hide statuses, so the line sits above the editor.
+    await progress.start(ctx.cwd, render => ctx.ui.setWidget('pdd-kit', progressWidget(render)))
     const notice = kit.updateNotice({ inProcess: true })
     if (notice) ctx.ui.notify(notice, 'info')
   }

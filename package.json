@@ -1,6 +1,6 @@
 {
   "name": "omp-pdd-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "GitHub Next's PDD Kit for Oh My Pi (OMP): progress panels, skills and proof tools.",
   "license": "MIT",
   "type": "module",

@@ -54,8 +54,9 @@ async function run() {
   out.widgetsWithoutUi = Object.keys(widgets)
   out.path = process.env.PATH.split(':')[0]
   await events.session_start({}, ctx)
-  const widget = () => Object.values(widgets).flat().join('\n')
-  out.widget = plain([await until(widget, text => text.includes('demo'))])
+  const widget = width => widgets['pdd-kit']?.({}, theme).render(width) ?? []
+  await until(() => plain(widget(100)), text => text.includes('demo'))
+  out.widget = Object.fromEntries([100, 48].map(width => [width, widget(width).map(row => plain([row]))]))
 
   const screen = () => plain(view.render(100))
   const show = text => until(screen, value => value.includes(text))
