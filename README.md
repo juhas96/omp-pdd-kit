@@ -17,9 +17,9 @@ flowchart TD
     review -- no --> contracts
     review -- yes --> plan[Write the plan]
   end
-  plan --> approve{You approve?}
-  approve -- change it --> intent
-  approve -- yes --> prove
+  plan --> ask2{"Plan is ready.<br/>You ask to prove it?"}
+  ask2 -- change it --> intent
+  ask2 -- yes --> prove
   subgraph Prove
     prove[Write the code and its proof] --> attack{Survives attempts to break it?}
     attack -- no --> prove
@@ -27,7 +27,7 @@ flowchart TD
   attack -- yes --> ship[Ship: your build and CI check the proof]
 ```
 
-The agent follows PDD Kit's own skills for this. It stops for your approval before it proves a plan.
+The agent follows PDD Kit's own skills for this. A plan is ready once its reviewers agree, but the agent proves it only when you ask.
 
 ## What the plugin does
 
@@ -106,11 +106,13 @@ flowchart TD
   spec --> costly{Any costly rule?}
   costly -- no --> tickets
   costly -- yes --> plan["pdd-plan<br/>Write exact contracts for that rule"]
-  plan --> approve{You approve?}
-  approve -- change it --> plan
-  approve -- yes --> tickets["/skill:to-tickets<br/>Mark tickets that carry the rule as PDD"]
+  plan --> ready{Reviewers agree?}
+  ready -- no --> plan
+  ready -- "yes, plan is ready" --> tickets["/skill:to-tickets<br/>Mark tickets that carry the rule as PDD"]
   tickets --> kind{Which part of the ticket?}
-  kind -- the costly rule --> prove["pdd-prove<br/>Prove the code"]
+  kind -- the costly rule --> permit{"You ask to prove<br/>the ready plan?"}
+  permit -- change it --> plan
+  permit -- yes --> prove["pdd-prove<br/>Prove the code"]
   kind -- everything else --> build["/skill:implement<br/>Build it with tdd"]
   prove --> review[code-review]
   build --> review
@@ -120,7 +122,7 @@ For example, one refund feature splits like this:
 
 | Ticket | Part | How it's built |
 | --- | --- | --- |
-| Issue a refund (PDD) | "A refund can never exceed the payment" | `pdd-prove`, from the approved plan |
+| Issue a refund (PDD) | "A refund can never exceed the payment" | `pdd-prove`, once you ask to prove the ready plan |
 | Issue a refund (PDD) | Button, form and API | `tdd` |
 | Email the customer | All of it | `implement` with `tdd` |
 
@@ -137,8 +139,8 @@ The two sets of skills don't know about each other. To have your agent follow th
   link its `pdd-plan` plan. Don't copy the contracts into the spec.
 - Keep `to-tickets` slices end to end. Mark each ticket that implements a costly
   rule as PDD and link the plan. Don't make a ticket per rule.
-- In a marked ticket, use `pdd-prove` for the rule after I approve the plan, and
-  `tdd` for the rest.
+- In a marked ticket, use `pdd-prove` for the rule only after I explicitly ask to
+  prove its ready plan. A ready plan is not permission. Use `tdd` for the rest.
 - If a costly rule changes, update the spec and the plan together.
 ```
 
