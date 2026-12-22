@@ -28,6 +28,7 @@ export default async function pddKit(pi) {
     handler: async (_args, ctx) => {
       if (!ctx.hasUI) return
       if (!kit) return ctx.ui.notify(problem, 'warning')
+      if (ctx.mode !== 'tui') return ctx.ui.notify(`/${name} needs OMP's terminal UI.`, 'warning')
       const readers = chatReaders(kit, getSessionsDir())
       await ctx.ui.custom((ui, theme, _keys, done) => panelView({ kit, ctx, view, readers, ui, theme, done }), { overlay: true })
     },
@@ -64,7 +65,7 @@ export default async function pddKit(pi) {
     prependPath(environment.pathPrepend)
     Object.assign(process.env, environment.env)
     progress.stop()
-    shown = ctx.hasUI && ctx.agent.kind === 'main'
+    shown = ctx.mode === 'tui' && ctx.agent.kind === 'main'
     if (!shown) return
     // OMP's footer can hide statuses, so the line sits above the editor.
     await progress.start(ctx.cwd, render => ctx.ui.setWidget('pdd-kit', progressWidget(render)))

@@ -146,7 +146,7 @@ function projectWithPlans() {
 test('draws progress, handles every key in both protocols, and opens OMP chats', async () => {
   const { box, marker, piMarker } = projectWithPlans()
   const seen = await probe(box)
-  assert.deepEqual(seen.widgetsWithoutUi, [])
+  assert.deepEqual(seen.rpc, { widgets: [], notices: ["/pdd-status needs OMP's terminal UI."], opened: false })
   assert.match(seen.path, /packages\/core\/bin$/)
   assert.match(seen.widget[100].join('\n'), /PDD demo .*Writing and checking the contracts/)
   for (const [width, rows] of Object.entries(seen.widget)) {

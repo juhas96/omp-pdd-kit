@@ -42,7 +42,7 @@ async function run() {
       view = create({ requestRender() {}, size: () => ({ columns: 100, rows: 40 }) }, theme, {}, done)
     }),
   }
-  const ctx = { cwd: process.env.PROBE_PROJECT, hasUI: true, agent: { kind: 'main' }, ui }
+  const ctx = { cwd: process.env.PROBE_PROJECT, hasUI: true, mode: 'tui', agent: { kind: 'main' }, ui }
   const out = { commands: Object.keys(commands), tools: Object.keys(tools), events: Object.keys(events) }
 
   if (!events.session_start) {
@@ -50,8 +50,10 @@ async function run() {
     return { ...out, notices }
   }
 
-  await events.session_start({}, { ...ctx, hasUI: false })
-  out.widgetsWithoutUi = Object.keys(widgets)
+  // RPC has a UI for notices, but can't show panels.
+  await events.session_start({}, { ...ctx, mode: 'rpc' })
+  await commands['pdd-status'].handler('', { ...ctx, mode: 'rpc' })
+  out.rpc = { widgets: Object.keys(widgets), notices: notices.splice(0), opened: view !== undefined }
   out.path = process.env.PATH.split(':')[0]
   await events.session_start({}, ctx)
   const widget = width => widgets['pdd-kit']?.({}, theme).render(width) ?? []
