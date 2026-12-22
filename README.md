@@ -96,6 +96,54 @@ and a retry must not refund twice.
 
 "Plan only" stops before any code is written. When you're happy with the plan, ask the agent to prove it.
 
+## Use it with Matt Pocock's skills
+
+[Matt Pocock's skills](https://github.com/mattpocock/skills) and PDD Kit work well together. Use Matt's flow for the whole feature, and PDD only for rules where a bug is costly, such as payments, permissions or data loss.
+
+```mermaid
+flowchart TD
+  grill["/skill:grill-with-docs<br/>Settle what you want"] --> spec["/skill:to-spec<br/>One spec for the whole feature"]
+  spec --> costly{Any costly rule?}
+  costly -- no --> tickets
+  costly -- yes --> plan["pdd-plan<br/>Write exact contracts for that rule"]
+  plan --> approve{You approve?}
+  approve -- change it --> plan
+  approve -- yes --> tickets["/skill:to-tickets<br/>Mark tickets that carry the rule as PDD"]
+  tickets --> kind{Which part of the ticket?}
+  kind -- the costly rule --> prove["pdd-prove<br/>Prove the code"]
+  kind -- everything else --> build["/skill:implement<br/>Build it with tdd"]
+  prove --> review[code-review]
+  build --> review
+```
+
+For example, one refund feature splits like this:
+
+| Ticket | Part | How it's built |
+| --- | --- | --- |
+| Issue a refund (PDD) | "A refund can never exceed the payment" | `pdd-prove`, from the approved plan |
+| Issue a refund (PDD) | Button, form and API | `tdd` |
+| Email the customer | All of it | `implement` with `tdd` |
+
+The spec states the costly rule in plain words and links to its PDD plan. The exact contract stays in the plan and the code, so there is only one copy to keep right.
+
+The two sets of skills don't know about each other. To have your agent follow this flow, add this to your project's `AGENTS.md`:
+
+```markdown
+## Specs and proofs
+
+- Use PDD Kit only for rules where a bug is costly: payments, permissions, data
+  loss, privacy and concurrency. Use the normal skills and tests for the rest.
+- In a `to-spec` spec, state each costly rule in plain words, mark it as PDD and
+  link its `pdd-plan` plan. Don't copy the contracts into the spec.
+- Keep `to-tickets` slices end to end. Mark each ticket that implements a costly
+  rule as PDD and link the plan. Don't make a ticket per rule.
+- In a marked ticket, use `pdd-prove` for the rule after I approve the plan, and
+  `tdd` for the rest.
+- If a costly rule changes, update the spec and the plan together.
+```
+
+Matt's skills are a separate install. This plugin doesn't include them.
+
 ## Keys in the panels
 
 | Key | Action |
