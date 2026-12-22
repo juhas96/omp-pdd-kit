@@ -29,6 +29,9 @@ export default async function pddKit(pi) {
       if (!ctx.hasUI) return
       if (!kit) return ctx.ui.notify(problem, 'warning')
       if (ctx.mode !== 'tui') return ctx.ui.notify(`/${name} needs OMP's terminal UI.`, 'warning')
+      const snapshot = await kit.progressView(ctx.cwd)
+      if (!snapshot) return ctx.ui.notify('No verification in progress in this project.', 'info')
+      if (!snapshot.groups.length) return ctx.ui.notify(snapshot.line, 'warning')
       const readers = chatReaders(kit, getSessionsDir())
       await ctx.ui.custom((ui, theme, _keys, done) => panelView({ kit, ctx, view, readers, ui, theme, done }), { overlay: true })
     },

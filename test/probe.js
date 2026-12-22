@@ -56,13 +56,28 @@ async function run() {
   out.rpc = { widgets: Object.keys(widgets), notices: notices.splice(0), opened: view !== undefined }
   out.path = process.env.PATH.split(':')[0]
   await events.session_start({}, ctx)
+
+  if (process.env.PROBE_NOTICES) {
+    ui.custom = () => { throw new Error('A notice must not take editor focus') }
+    for (const name of ['pdd-status', 'pdd-graph']) {
+      await commands[name].handler('', ctx)
+      out[name] = notices.splice(0)
+    }
+    events.session_shutdown()
+    return out
+  }
+
   const widget = width => widgets['pdd-kit']?.({}, theme).render(width) ?? []
   await until(() => plain(widget(100)), text => text.includes('demo'))
   out.widget = Object.fromEntries([100, 48].map(width => [width, widget(width).map(row => plain([row]))]))
 
   const screen = () => plain(view.render(100))
   const show = text => until(screen, value => value.includes(text))
-  const open = async name => { commands[name].handler('', ctx); return await until(screen, text => text.includes('demo')) }
+  const open = name => {
+    view = undefined
+    commands[name].handler('', ctx)
+    return until(() => view ? screen() : '', text => text.includes('demo'))
+  }
   const press = async (data, text) => { view.handleInput(data); return text === undefined ? screen() : await show(text) }
 
   // Each key twice: as a plain terminal sends it, and in the Kitty keyboard protocol.

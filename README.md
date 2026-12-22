@@ -81,7 +81,7 @@ Press Enter on a step in either panel to see its files and the part of the chat 
    omp plugin install github:juhas96/omp-pdd-kit
    ```
 
-3. Start a new OMP session and run `/pdd-status`.
+3. Start a new OMP session and run `/pdd-status`. If there's no verification in progress, `/pdd-status` and `/pdd-graph` show a notice and leave the editor ready for typing.
 
 To update the plugin, run `omp plugin upgrade omp-pdd-kit`, then restart OMP.
 

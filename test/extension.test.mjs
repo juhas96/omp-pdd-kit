@@ -183,6 +183,27 @@ test('draws progress, handles every key in both protocols, and opens OMP chats',
   assert.match(seen.grepResult, /1 match/)
 })
 
+test('says an empty project has no verification and opens no panel', async () => {
+  const box = sandbox(linkKit)
+  box.env.PROBE_NOTICES = '1'
+  const seen = await probe(box)
+  for (const name of ['pdd-status', 'pdd-graph']) {
+    assert.deepEqual(seen[name], ['No verification in progress in this project.'], name)
+  }
+})
+
+test('reports unreadable progress instead of treating it as an empty project', async () => {
+  const box = sandbox(linkKit)
+  box.env.PROBE_NOTICES = '1'
+  const state = join(box.project, '.pdd-kit', 'state')
+  mkdirSync(state, { recursive: true })
+  writeFileSync(join(state, 'progress.json'), '{')
+  const seen = await probe(box)
+  for (const name of ['pdd-status', 'pdd-graph']) {
+    assert.match(seen[name].join('\n'), /progress record can't be read/, name)
+  }
+})
+
 test('keeps a real Pi chat as Pi', async () => {
   const { box, piMarker } = projectWithPlans()
   writeChat(join(box.home, '.pi', 'agent', 'sessions', '-project-'), piChat, piMarker, 'Asked in Pi')
