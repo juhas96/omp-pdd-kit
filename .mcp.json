@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pldb": {
+      "type": "http",
+      "url": "https://pldb.kirancodes.me/mcp"
+    }
+  }
+}
